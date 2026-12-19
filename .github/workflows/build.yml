@@ -56,6 +56,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Marcar o número da versão
+        working-directory: pc
+        shell: bash
+        run: sed -i "s/const APP_BUILD=0;/const APP_BUILD=${{ github.run_number }};/" index.html
       - name: Compilar programa Windows
         working-directory: pc
         run: |
@@ -81,6 +85,8 @@ jobs:
         with:
           name: QuebraCabeca-Windows
           path: out
+      - name: Marcar o número da versão
+        run: sed -i "s/const APP_BUILD=0;/const APP_BUILD=${{ github.run_number }};/" pc/index.html
       - name: Preparar arquivos
         run: mv out/app-debug.apk out/QuebraCabeca.apk && mkdir site && cp pc/index.html site/QuebraCabeca-Navegador.html && cp site/QuebraCabeca-Navegador.html out/
       - name: Apagar versões anteriores
@@ -96,7 +102,7 @@ jobs:
           tag_name: latest
           target_commitish: ${{ github.sha }}
           name: Quebra-Cabeça
-          body: ""
+          body: "build=${{ github.run_number }}"
           make_latest: true
           files: |
             out/QuebraCabeca.apk
